@@ -150,7 +150,10 @@ export default function Platform() {
 
     loadData();
     const loadBookmarks = async () => {
-      if (!user) return;
+      if (!user || user.isDemo) {
+        setBookmarks({});
+        return;
+      }
       try {
         const docRef = doc(db, 'bookmarks', user.uid);
         const docSnap = await getDoc(docRef);
@@ -181,6 +184,8 @@ export default function Platform() {
     
     // Update local state immediately for snappy UI
     setBookmarks(newBookmarks);
+
+    if (user.isDemo) return;
     
     // Persist to Firestore in the background
     try {

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import Auth from './pages/Auth';
 import ProfileSetup from './pages/ProfileSetup';
 import Dashboard from './pages/Dashboard';
@@ -10,14 +10,30 @@ import { useAuth } from './context/AuthContext';
 import { signOut } from 'firebase/auth';
 import { auth } from './lib/firebase';
 
+function EditProfilePage() {
+  const navigate = useNavigate();
+  return (
+    <ProfileSetup
+      isEditMode
+      onComplete={() => navigate('/')}
+      onCancel={() => navigate('/')}
+    />
+  );
+}
+
 function App() {
-  const { user, handles, loading } = useAuth();
+  const { user, handles, loading, exitDemoMode } = useAuth();
   
   // A temporary state if the user finishes profile setup but it hasn't synced from Firestore yet
   const [localProfileComplete, setLocalProfileComplete] = useState(false);
 
   const handleLogout = async () => {
     try {
+      if (user?.isDemo) {
+        exitDemoMode();
+        setLocalProfileComplete(false);
+        return;
+      }
       await signOut(auth);
       setLocalProfileComplete(false);
     } catch (err) {
@@ -45,12 +61,13 @@ function App() {
 
   return (
     <Router>
-      <div className="app-container" style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
+      <div className="app-container">
         <Navbar onLogout={handleLogout} />
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/platform/:platformName" element={<Platform />} />
+          <Route path="/profile" element={<EditProfilePage />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </div>

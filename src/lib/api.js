@@ -355,10 +355,12 @@ export async function fetchAllContests() {
 
   contests.sort((a, b) => a.startTime - b.startTime);
   
-  localStorage.setItem('calendar_contests_cache', JSON.stringify({
-    timestamp: Date.now(),
-    data: contests
-  }));
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({
+      timestamp: Date.now(),
+      data: contests
+    }));
+  } catch { /* storage full */ }
 
   return contests;
 }

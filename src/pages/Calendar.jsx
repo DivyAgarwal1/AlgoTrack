@@ -106,11 +106,13 @@ export default function Calendar() {
               <button onClick={nextMonth} className="hover-scale" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)', borderRadius: '12px', color: 'var(--text-main)', padding: '0.6rem' }}><ChevronRight size={20}/></button>
             </div>
             
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.5rem', textAlign: 'center', marginBottom: '1rem', fontWeight: '700', color: 'var(--text-muted)', fontSize: '0.85rem', textTransform: 'uppercase' }}>
-              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
-            </div>
-            
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gridAutoRows: '1fr', gap: '0.75rem' }}>
+            <div className="calendar-grid-scroll">
+              <div className="calendar-grid-inner">
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.5rem', textAlign: 'center', marginBottom: '1rem', fontWeight: '700', color: 'var(--text-muted)', fontSize: '0.85rem', textTransform: 'uppercase' }}>
+                  <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                </div>
+                
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gridAutoRows: '1fr', gap: '0.75rem' }}>
               {blanks.map((_, i) => <div key={`blank-${i}`} style={{ minHeight: '120px', padding: '0.5rem', borderRadius: '12px', background: 'rgba(0,0,0,0.2)' }} />)}
               {days.map(day => {
                 const dateObj = new Date(year, month, day);
@@ -177,6 +179,8 @@ export default function Calendar() {
                   </div>
                 );
               })}
+                </div>
+              </div>
             </div>
           </div>
 
@@ -191,11 +195,8 @@ export default function Calendar() {
             {contests.map((contest) => {
               const isRegistered = registered[contest.id];
               return (
-                <div key={contest.id} className="glass" style={{ 
+                <div key={contest.id} className="glass contest-card" style={{ 
                   padding: '1.5rem 2rem', 
-                  display: 'flex', 
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
                   background: isRegistered ? `rgba(${getPlatformRGB(contest.platform)}, 0.08)` : 'var(--glass-bg)',
                   border: isRegistered ? `1px solid rgba(${getPlatformRGB(contest.platform)}, 0.3)` : '1px solid var(--glass-border)',
                   borderLeft: `4px solid ${getPlatformColor(contest.platform)}`,

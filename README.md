@@ -1,52 +1,88 @@
-<div align='center'>
-  <img src='public/navbar_logo.svg' width='120' alt='AlgoTrack Logo' />
+<div align="center">
+  <img src="public/navbar_logo.svg" width="120" alt="AlgoTrack Logo" />
   <h1>AlgoTrack</h1>
+  <p>A unified competitive programming dashboard aggregating live ratings, submissions, heatmaps, and contest schedules across <strong>Codeforces</strong>, <strong>LeetCode</strong>, and <strong>AtCoder</strong>.</p>
+  <p>
+    <a href="https://algotrack-app.vercel.app"><strong>Live Demo → algotrack-app.vercel.app</strong></a>
+  </p>
 </div>
 
-AlgoTrack is a high-performance, unified dashboard for Competitive Programmers. It aggregates your live statistics, contest ratings, and recent submissions across **Codeforces**, **LeetCode**, and **AtCoder** into a single, beautiful interface.
+---
 
-## ✨ Features
+## Features
 
-- **📊 Unified Dashboard:** Track your problem-solving progress and rating changes across multiple competitive programming platforms in one place.
-- **🟩 365-Day Activity Heatmap:** A GitHub-style contribution graph that combines your daily problem-solving activity across all platforms.
-- **⭐ Cloud-Synced Bookmarks:** Bookmark interesting problems you find on any platform. Your bookmarks are instantly synced across all your devices using Firebase Firestore.
-- **⚡ Offline-First Architecture:** Built with an advanced Cache-First architecture. Data is stored in your browser's IndexedDB and LocalStorage, bypassing API rate limits and providing instant page loads.
-- **🔒 Secure Authentication:** OAuth integration powered by Google Firebase.
+- **Unified Multi-Platform Dashboard:** Tracks total solved problems, best ratings, and interactive rating progression charts across **Codeforces**, **LeetCode**, and **AtCoder**.
+- **365-Day Activity Heatmap:** A GitHub-style contribution graph combining daily problem-solving activity, total active days, and longest streak across all platforms.
+- **Interactive Contest Calendar:** Displays upcoming contests from all three platforms in a monthly grid and list view, with local registration tracking.
+- **Cloud-Synced Bookmarks & Editable Handles:** Star interesting problems on any platform and update your linked handles anytime—synced across devices with **Firebase Firestore**.
+- **Flexible Authentication & 1-Click Demo Mode:** Supports **Email/Password**, **Google Sign-In**, and a **No-Login Demo Mode** so anyone can explore live stats immediately.
+- **Cache-First & Offline-Ready:** Combines a versioned **Stale-While-Revalidate** `localStorage` cache (5-minute TTL) for external APIs with **Firebase IndexedDB** offline persistence for user data.
 
-## 🛠️ Tech Stack
+---
 
-- **Frontend:** React 19, JavaScript (ES6+)
-- **Build Tool:** Vite
-- **Routing:** React Router v7
-- **Backend / Database:** Firebase Authentication, Firebase Firestore (NoSQL)
-- **Data Visualization:** Recharts
-- **External APIs:** Codeforces REST API, LeetCode GraphQL API, Kenkoooo (AtCoder) API
+## Tech Stack
 
-## 🚀 Live Demo
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 19, JavaScript (ES6+), React Router v7, Recharts, Lucide React |
+| **Build Tool** | Vite 8 (dev server, HMR, bundler, local CORS proxy) |
+| **Backend (BaaS)** | Firebase Authentication (Email/Password + Google OAuth), Cloud Firestore (NoSQL + IndexedDB persistence) |
+| **External APIs** | Codeforces REST API (`Promise.all`), LeetCode GraphQL API, Kenkoooo (AtCoder) Community API + `DOMParser` contest parser |
+| **Deployment** | Vercel (Static SPA hosting + Edge Rewrites for CORS proxying & SPA routing) |
 
-Check out the live website here:
-👉 **[https://algotrack-app.vercel.app](https://algotrack-app.vercel.app)**
+---
 
-## 💻 Local Setup Instructions
+## Architecture Overview
 
-If you want to run this project locally on your machine:
+```text
+Browser (React 19 SPA)
+ ├──► Firebase Auth & Firestore (+ IndexedDB Offline Persistence)
+ │     • users/{uid}      → Linked platform handles
+ │     • bookmarks/{uid}  → Cloud-synced bookmarked problems
+ │
+ ├──► Direct Client Fetch (CORS-enabled APIs, avoids single-IP bottlenecks)
+ │     • Codeforces REST API (user.info, user.rating, user.status)
+ │     • Kenkoooo AtCoder Community API (paginated submissions)
+ │
+ └──► Same-Origin Reverse Proxy (Vite Dev Proxy / Vercel Edge Rewrites)
+       • /api/leetcode/*  ──► https://leetcode.com/*  (GraphQL)
+       • /api/atcoder/*   ──► https://atcoder.jp/*    (Rating JSON & Contests)
+```
+
+### Engineering Highlights
+- **Stale-While-Revalidate Caching (`src/lib/api.js`):** Serves cached platform stats in `0ms` while silently refreshing stale entries (>5 minutes) in the background, with versioned cache keys (`v10_`) for safe schema updates.
+- **Resilient Networking:** Every API call uses an `AbortController` timeout (5–8s) and independent per-platform loading/error states so one slow API never blocks the rest of the dashboard.
+- **CORS Reverse Proxy (`vite.config.js` & `vercel.json`):** Proxies LeetCode and AtCoder requests server-to-server without maintaining a custom backend server.
+
+---
+
+## Local Setup
 
 1. **Clone the repository:**
-   \ash
+   ```bash
    git clone https://github.com/DivyAgarwal1/cp-tracker.git
    cd cp-tracker
-   \\n
+   ```
+
 2. **Install dependencies:**
-   \ash
+   ```bash
    npm install
-   \\n
-3. **Start the development server:**
-   \ash
+   ```
+
+3. **Configure environment variables:**
+   Create a `.env` file in the project root with your Firebase project keys:
+   ```env
+   VITE_FIREBASE_API_KEY=your_api_key
+   VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+   VITE_FIREBASE_PROJECT_ID=your_project_id
+   VITE_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
+   VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+   VITE_FIREBASE_APP_ID=your_app_id
+   VITE_FIREBASE_MEASUREMENT_ID=your_measurement_id
+   ```
+
+4. **Start the development server:**
+   ```bash
    npm run dev
-   \\n
-4. Open http://localhost:5173 in your browser.
-
-## 📐 Architecture Notes
-
-- **API Caching:** To prevent IP bans from Codeforces and LeetCode, the app uses a custom localStorage engine with a 5-minute stale-while-revalidate policy.
-- **Serverless Proxies:** In production, Vercel Serverless Rewrites are used to securely proxy GraphQL requests to LeetCode and AtCoder, bypassing strict CORS policies.
+   ```
+   Open [http://localhost:5173](http://localhost:5173) in your browser.

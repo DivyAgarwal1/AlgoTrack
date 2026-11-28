@@ -31,8 +31,8 @@ const platforms = [
   }
 ];
 
-export default function ProfileSetup({ onComplete }) {
-  const { user, handles: existingHandles } = useAuth();
+export default function ProfileSetup({ onComplete, isEditMode = false, onCancel }) {
+  const { user, handles: existingHandles, setHandles: setContextHandles } = useAuth();
   const [handles, setHandles] = useState({ codeforces: '', leetcode: '', atcoder: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -49,17 +49,23 @@ export default function ProfileSetup({ onComplete }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const filled = Object.values(handles).some(v => v.trim() !== '');
+    const cleaned = {
+      codeforces: (handles.codeforces || '').trim(),
+      leetcode: (handles.leetcode || '').trim(),
+      atcoder: (handles.atcoder || '').trim()
+    };
+    const filled = Object.values(cleaned).some(v => v !== '');
     if (!filled) {
       setError('Please enter at least one platform handle.');
       return;
     }
     setLoading(true);
     try {
-      if (user) {
-        await setDoc(doc(db, 'users', user.uid), { handles }, { merge: true });
+      if (user && !user.isDemo) {
+        await setDoc(doc(db, 'users', user.uid), { handles: cleaned }, { merge: true });
       }
-      onComplete(handles);
+      setContextHandles(cleaned);
+      if (onComplete) onComplete(cleaned);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -70,11 +76,12 @@ export default function ProfileSetup({ onComplete }) {
   const handleSkip = async () => {
     setLoading(true);
     try {
-      if (user) {
+      if (user && !user.isDemo) {
         // Just save an empty handles object so we know they've seen this page
         await setDoc(doc(db, 'users', user.uid), { handles: handles }, { merge: true });
       }
-      onComplete(handles);
+      setContextHandles(handles);
+      if (onComplete) onComplete(handles);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -83,12 +90,16 @@ export default function ProfileSetup({ onComplete }) {
   };
 
   return (
-    <div className="auth-container animation-fade-in">
+    <div className={isEditMode ? 'animation-fade-in' : 'auth-container animation-fade-in'} style={isEditMode ? { display: 'flex', justifyContent: 'center', padding: '1rem 0 3rem' } : undefined}>
       <div className="glass auth-card" style={{ maxWidth: '540px' }}>
         <div className="auth-header">
           <Code2 size={48} color="var(--accent-primary)" style={{ marginBottom: '1rem' }} />
-          <h2 className="gradient-text">Link Your Platforms</h2>
-          <p className="text-muted">Enter your usernames below. We'll fetch your real stats from each platform.</p>
+          <h2 className="gradient-text">{isEditMode ? 'Edit Platform Handles' : 'Link Your Platforms'}</h2>
+          <p className="text-muted">
+            {isEditMode
+              ? 'Update your usernames anytime. Your dashboard will refresh automatically.'
+              : "Enter your usernames below. We'll fetch your real stats from each platform."}
+          </p>
         </div>
 
         {error && (
@@ -117,17 +128,28 @@ export default function ProfileSetup({ onComplete }) {
           ))}
 
           <button type="submit" className="auth-submit hover-scale" disabled={loading} style={{ marginTop: '1rem' }}>
-            {loading ? 'Saving...' : 'Go to Dashboard'}
+            {loading ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Go to Dashboard')}
             <ArrowRight size={18} />
           </button>
-          <button
-            type="button"
-            onClick={handleSkip}
-            disabled={loading}
-            style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem', background: 'none', border: 'none', cursor: 'pointer', marginTop: '0.5rem' }}
-          >
-            Skip for now
-          </button>
+          {isEditMode ? (
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={loading}
+              style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem', background: 'none', border: 'none', cursor: 'pointer', marginTop: '0.5rem' }}
+            >
+              Cancel
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleSkip}
+              disabled={loading}
+              style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem', background: 'none', border: 'none', cursor: 'pointer', marginTop: '0.5rem' }}
+            >
+              Skip for now
+            </button>
+          )}
         </form>
       </div>
     </div>
