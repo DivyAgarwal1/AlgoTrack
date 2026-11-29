@@ -15,7 +15,7 @@
 - **365-Day Activity Heatmap:** A GitHub-style contribution graph combining daily problem-solving activity, total active days, and longest streak across all platforms.
 - **Interactive Contest Calendar:** Displays upcoming contests from all three platforms in a monthly grid and list view, with local registration tracking.
 - **Cloud-Synced Bookmarks & Editable Handles:** Star interesting problems on any platform and update your linked handles anytime—synced across devices with **Firebase Firestore**.
-- **Flexible Authentication & 1-Click Demo Mode:** Supports **Email/Password**, **Google Sign-In**, and a **No-Login Demo Mode** so anyone can explore live stats immediately.
+- **Flexible Authentication & 1-Click Demo Mode:** Supports **Email/Password** sign-in and a **No-Login Demo Mode** so anyone can explore live stats immediately.
 - **Cache-First & Offline-Ready:** Combines a versioned **Stale-While-Revalidate** `localStorage` cache (5-minute TTL) for external APIs with **Firebase IndexedDB** offline persistence for user data.
 
 ---
@@ -26,7 +26,7 @@
 | :--- | :--- |
 | **Frontend** | React 19, JavaScript (ES6+), React Router v7, Recharts, Lucide React |
 | **Build Tool** | Vite 8 (dev server, HMR, bundler, local CORS proxy) |
-| **Backend (BaaS)** | Firebase Authentication (Email/Password + Google OAuth), Cloud Firestore (NoSQL + IndexedDB persistence) |
+| **Backend (BaaS)** | Firebase Authentication (Email/Password), Cloud Firestore (NoSQL + IndexedDB persistence) |
 | **External APIs** | Codeforces REST API (`Promise.all`), LeetCode GraphQL API, Kenkoooo (AtCoder) Community API + `DOMParser` contest parser |
 | **Deployment** | Vercel (Static SPA hosting + Edge Rewrites for CORS proxying & SPA routing) |
 
