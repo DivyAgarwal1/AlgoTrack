@@ -9,7 +9,7 @@
       "destination": "https://atcoder.jp/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]

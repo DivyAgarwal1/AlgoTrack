@@ -25,8 +25,8 @@
 | Layer | Technologies |
 | :--- | :--- |
 | **Frontend** | React 19, JavaScript (ES6+), React Router v7, Recharts, Lucide React |
-| **Build Tool** | Vite 8 (dev server, HMR, bundler, local CORS proxy) |
-| **Backend (BaaS)** | Firebase Authentication (Email/Password), Cloud Firestore (NoSQL + IndexedDB persistence) |
+| **Build Tool** | Vite 8 (dev server, HMR, route-level `React.lazy` code-splitting, vendor chunking, local CORS proxy) |
+| **Backend & Caching** | Firebase Auth + Firestore (IndexedDB persistence), Vercel Serverless Functions (`/api/contests`) + Upstash Redis shared cache |
 | **External APIs** | Codeforces REST API (`Promise.all`), LeetCode GraphQL API, Kenkoooo (AtCoder) Community API + `DOMParser` contest parser |
 | **Deployment** | Vercel (Static SPA hosting + Edge Rewrites for CORS proxying & SPA routing) |
 

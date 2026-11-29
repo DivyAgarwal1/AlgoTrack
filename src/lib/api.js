@@ -290,6 +290,23 @@ export async function fetchAllContests() {
     }
   } catch (e) {}
 
+  // Try shared Redis-cached Vercel Serverless endpoint first
+  try {
+    const serverRes = await fetchWithTimeout('/api/contests', 6000);
+    if (serverRes.ok) {
+      const payload = await serverRes.json();
+      if (Array.isArray(payload?.contests) && payload.contests.length > 0) {
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({
+            timestamp: Date.now(),
+            data: payload.contests
+          }));
+        } catch { /* storage full */ }
+        return payload.contests;
+      }
+    }
+  } catch { /* Fallback to client-side fetch in local Vite dev */ }
+
   const contests = [];
 
   // Codeforces

@@ -1,14 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import Auth from './pages/Auth';
-import ProfileSetup from './pages/ProfileSetup';
-import Dashboard from './pages/Dashboard';
-import Calendar from './pages/Calendar';
-import Platform from './pages/Platform';
 import Navbar from './components/Navbar';
 import { useAuth } from './context/AuthContext';
 import { signOut } from 'firebase/auth';
 import { auth } from './lib/firebase';
+
+// Route-level code splitting: heavy pages (Recharts, Calendar, ProfileSetup) load on demand
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Calendar = lazy(() => import('./pages/Calendar'));
+const Platform = lazy(() => import('./pages/Platform'));
+const ProfileSetup = lazy(() => import('./pages/ProfileSetup'));
+
+function PageFallback() {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '45vh' }}>
+      <div className="spinner" aria-label="Loading page" />
+    </div>
+  );
+}
 
 function EditProfilePage() {
   const navigate = useNavigate();
@@ -56,20 +66,26 @@ function App() {
   const profileComplete = handles !== null || localProfileComplete;
 
   if (!profileComplete) {
-    return <ProfileSetup onComplete={handleProfileComplete} />;
+    return (
+      <Suspense fallback={<PageFallback />}>
+        <ProfileSetup onComplete={handleProfileComplete} />
+      </Suspense>
+    );
   }
 
   return (
     <Router>
       <div className="app-container">
         <Navbar onLogout={handleLogout} />
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/calendar" element={<Calendar />} />
-          <Route path="/platform/:platformName" element={<Platform />} />
-          <Route path="/profile" element={<EditProfilePage />} />
-          <Route path="*" element={<Navigate to="/" />} />
-        </Routes>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/calendar" element={<Calendar />} />
+            <Route path="/platform/:platformName" element={<Platform />} />
+            <Route path="/profile" element={<EditProfilePage />} />
+            <Route path="*" element={<Navigate to="/" />} />
+          </Routes>
+        </Suspense>
       </div>
     </Router>
   );
