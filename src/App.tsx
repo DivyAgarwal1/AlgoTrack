@@ -6,7 +6,6 @@ import { useAuth } from './context/AuthContext';
 import { signOut } from 'firebase/auth';
 import { auth } from './lib/firebase';
 
-// Route-level code splitting: heavy pages (Recharts, Calendar, ProfileSetup) load on demand
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Calendar = lazy(() => import('./pages/Calendar'));
 const Platform = lazy(() => import('./pages/Platform'));
@@ -33,8 +32,6 @@ function EditProfilePage() {
 
 function App() {
   const { user, handles, loading, exitDemoMode } = useAuth();
-  
-  // A temporary state if the user finishes profile setup but it hasn't synced from Firestore yet
   const [localProfileComplete, setLocalProfileComplete] = useState(false);
 
   const handleLogout = async () => {
@@ -47,7 +44,7 @@ function App() {
       await signOut(auth);
       setLocalProfileComplete(false);
     } catch (err) {
-      console.error("Logout failed:", err);
+      console.error('Logout failed:', err);
     }
   };
 
@@ -56,7 +53,11 @@ function App() {
   };
 
   if (loading) {
-    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: 'var(--text-muted)' }}>Loading...</div>;
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: 'var(--text-muted)' }}>
+        Loading...
+      </div>
+    );
   }
 
   if (!user) {

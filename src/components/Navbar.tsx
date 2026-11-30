@@ -1,36 +1,53 @@
 import React from 'react';
-import { LogOut, User as UserIcon, Calendar as CalendarIcon, Target, Settings } from 'lucide-react';
+import {
+  LogOut,
+  User as UserIcon,
+  Calendar as CalendarIcon,
+  Target,
+  Settings,
+  type LucideIcon
+} from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-export default function Navbar({ onLogout }) {
+interface NavLinkItemProps {
+  to: string;
+  icon: LucideIcon;
+  label: string;
+  isActive: boolean;
+}
+
+function NavLinkItem({ to, icon: Icon, label, isActive }: NavLinkItemProps) {
+  return (
+    <Link
+      to={to}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '0.45rem',
+        padding: '0.5rem 0.85rem',
+        borderRadius: '8px',
+        background: isActive ? 'rgba(59, 89, 152, 0.1)' : 'transparent',
+        color: isActive ? 'var(--accent-primary)' : 'var(--text-muted)',
+        fontWeight: isActive ? '600' : '500',
+        transition: 'all 0.2s ease',
+        textDecoration: 'none',
+        whiteSpace: 'nowrap'
+      }}
+    >
+      <Icon size={17} />
+      {label}
+    </Link>
+  );
+}
+
+interface NavbarProps {
+  onLogout: () => void;
+}
+
+export default function Navbar({ onLogout }: NavbarProps) {
   const location = useLocation();
   const { user } = useAuth();
-
-  const NavLink = ({ to, icon: Icon, label }) => {
-    const isActive = location.pathname === to;
-    return (
-      <Link
-        to={to}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.45rem',
-          padding: '0.5rem 0.85rem',
-          borderRadius: '8px',
-          background: isActive ? 'rgba(59, 89, 152, 0.1)' : 'transparent',
-          color: isActive ? 'var(--accent-primary)' : 'var(--text-muted)',
-          fontWeight: isActive ? '600' : '500',
-          transition: 'all 0.2s ease',
-          textDecoration: 'none',
-          whiteSpace: 'nowrap'
-        }}
-      >
-        <Icon size={17} />
-        {label}
-      </Link>
-    );
-  };
 
   return (
     <nav className="glass navbar">
@@ -46,10 +63,10 @@ export default function Navbar({ onLogout }) {
       </Link>
 
       <div className="navbar-links">
-        <NavLink to="/calendar" icon={CalendarIcon} label="Calendar" />
-        <NavLink to="/platform/codeforces" icon={Target} label="Codeforces" />
-        <NavLink to="/platform/leetcode" icon={Target} label="LeetCode" />
-        <NavLink to="/platform/atcoder" icon={Target} label="AtCoder" />
+        <NavLinkItem to="/calendar" icon={CalendarIcon} label="Calendar" isActive={location.pathname === '/calendar'} />
+        <NavLinkItem to="/platform/codeforces" icon={Target} label="Codeforces" isActive={location.pathname === '/platform/codeforces'} />
+        <NavLinkItem to="/platform/leetcode" icon={Target} label="LeetCode" isActive={location.pathname === '/platform/leetcode'} />
+        <NavLinkItem to="/platform/atcoder" icon={Target} label="AtCoder" isActive={location.pathname === '/platform/atcoder'} />
       </div>
 
       <div className="navbar-actions">

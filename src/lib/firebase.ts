@@ -1,6 +1,6 @@
-import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getFirestore, enableIndexedDbPersistence } from "firebase/firestore";
+import { initializeApp } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
+import { getFirestore, enableIndexedDbPersistence } from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -20,6 +20,6 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 
 // Enable Offline Persistence (Cache-First Architecture)
-enableIndexedDbPersistence(db).catch((err) => {
-  console.warn("Firebase offline persistence error:", err.code);
+enableIndexedDbPersistence(db).catch((err: { code?: string }) => {
+  console.warn('Firebase offline persistence error:', err.code);
 });

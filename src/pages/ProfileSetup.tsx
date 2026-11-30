@@ -3,8 +3,18 @@ import { Code2, ArrowRight, User } from 'lucide-react';
 import { doc, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useAuth } from '../context/AuthContext';
+import type { PlatformId, UserHandles } from '../types';
 
-const platforms = [
+interface PlatformOption {
+  id: PlatformId;
+  name: string;
+  placeholder: string;
+  color: string;
+  bg: string;
+  logo: string;
+}
+
+const platforms: PlatformOption[] = [
   {
     id: 'codeforces',
     name: 'Codeforces',
@@ -31,30 +41,36 @@ const platforms = [
   }
 ];
 
-export default function ProfileSetup({ onComplete, isEditMode = false, onCancel }) {
+interface ProfileSetupProps {
+  onComplete?: (handles: UserHandles) => void;
+  isEditMode?: boolean;
+  onCancel?: () => void;
+}
+
+export default function ProfileSetup({ onComplete, isEditMode = false, onCancel }: ProfileSetupProps) {
   const { user, handles: existingHandles, setHandles: setContextHandles } = useAuth();
-  const [handles, setHandles] = useState({ codeforces: '', leetcode: '', atcoder: '' });
+  const [handles, setHandles] = useState<UserHandles>({ codeforces: '', leetcode: '', atcoder: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (existingHandles) {
-      setHandles(prev => ({ ...prev, ...existingHandles }));
+      setHandles((prev) => ({ ...prev, ...existingHandles }));
     }
   }, [existingHandles]);
 
-  const handleChange = (id, value) => {
-    setHandles(prev => ({ ...prev, [id]: value }));
+  const handleChange = (id: PlatformId, value: string) => {
+    setHandles((prev) => ({ ...prev, [id]: value }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const cleaned = {
+    const cleaned: UserHandles = {
       codeforces: (handles.codeforces || '').trim(),
       leetcode: (handles.leetcode || '').trim(),
       atcoder: (handles.atcoder || '').trim()
     };
-    const filled = Object.values(cleaned).some(v => v !== '');
+    const filled = Object.values(cleaned).some((v) => Boolean(v));
     if (!filled) {
       setError('Please enter at least one platform handle.');
       return;
@@ -67,7 +83,7 @@ export default function ProfileSetup({ onComplete, isEditMode = false, onCancel 
       setContextHandles(cleaned);
       if (onComplete) onComplete(cleaned);
     } catch (err) {
-      setError(err.message);
+      setError(err instanceof Error ? err.message : 'Failed to save handles');
     } finally {
       setLoading(false);
     }
@@ -77,20 +93,22 @@ export default function ProfileSetup({ onComplete, isEditMode = false, onCancel 
     setLoading(true);
     try {
       if (user && !user.isDemo) {
-        // Just save an empty handles object so we know they've seen this page
-        await setDoc(doc(db, 'users', user.uid), { handles: handles }, { merge: true });
+        await setDoc(doc(db, 'users', user.uid), { handles }, { merge: true });
       }
       setContextHandles(handles);
       if (onComplete) onComplete(handles);
     } catch (err) {
-      setError(err.message);
+      setError(err instanceof Error ? err.message : 'Failed to skip setup');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className={isEditMode ? 'animation-fade-in' : 'auth-container animation-fade-in'} style={isEditMode ? { display: 'flex', justifyContent: 'center', padding: '1rem 0 3rem' } : undefined}>
+    <div
+      className={isEditMode ? 'animation-fade-in' : 'auth-container animation-fade-in'}
+      style={isEditMode ? { display: 'flex', justifyContent: 'center', padding: '1rem 0 3rem' } : undefined}
+    >
       <div className="glass auth-card" style={{ maxWidth: '540px' }}>
         <div className="auth-header">
           <Code2 size={48} color="var(--accent-primary)" style={{ marginBottom: '1rem' }} />
@@ -109,7 +127,7 @@ export default function ProfileSetup({ onComplete, isEditMode = false, onCancel 
         )}
 
         <form onSubmit={handleSubmit} className="auth-form">
-          {platforms.map(p => (
+          {platforms.map((p) => (
             <div key={p.id}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', color: 'var(--text-muted)', fontWeight: '600', fontSize: '0.9rem' }}>
                 <span>{p.logo}</span> {p.name}
@@ -120,7 +138,7 @@ export default function ProfileSetup({ onComplete, isEditMode = false, onCancel 
                   type="text"
                   placeholder={p.placeholder}
                   value={handles[p.id] || ''}
-                  onChange={e => handleChange(p.id, e.target.value)}
+                  onChange={(e) => handleChange(p.id, e.target.value)}
                   style={{ borderColor: handles[p.id] ? p.color : undefined }}
                 />
               </div>

@@ -17,7 +17,7 @@ export default function Auth() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
     setLoading(true);
@@ -29,7 +29,7 @@ export default function Auth() {
         await updateProfile(userCredential.user, { displayName: name });
       }
     } catch (err) {
-      setError(err.message);
+      setError(err instanceof Error ? err.message : 'Authentication failed');
     } finally {
       setLoading(false);
     }
@@ -59,12 +59,12 @@ export default function Auth() {
               <input type="text" placeholder="Full Name" value={name} onChange={(e) => setName(e.target.value)} required />
             </div>
           )}
-          
+
           <div className="input-group">
             <Mail size={20} className="input-icon" />
             <input type="email" placeholder="Email Address" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
-          
+
           <div className="input-group">
             <Lock size={20} className="input-icon" />
             <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
@@ -110,9 +110,9 @@ export default function Auth() {
 
         <div className="auth-footer">
           <p>
-            {isLogin ? "Don't have an account? " : "Already have an account? "}
-            <span 
-              className="auth-link" 
+            {isLogin ? "Don't have an account? " : 'Already have an account? '}
+            <span
+              className="auth-link"
               onClick={() => setIsLogin(!isLogin)}
             >
               {isLogin ? 'Sign up' : 'Sign in'}

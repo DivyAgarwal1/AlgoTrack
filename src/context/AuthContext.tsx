@@ -1,30 +1,44 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc, onSnapshot } from 'firebase/firestore';
+import { doc, onSnapshot, type Unsubscribe } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
+import type { AppUser, DemoUser, UserHandles } from '../types';
 
-const AuthContext = createContext();
-
-export function useAuth() {
-  return useContext(AuthContext);
+export interface AuthContextValue {
+  user: AppUser | null;
+  handles: UserHandles | null;
+  loading: boolean;
+  setHandles: React.Dispatch<React.SetStateAction<UserHandles | null>>;
+  enterDemoMode: () => void;
+  exitDemoMode: () => void;
 }
 
-const DEMO_USER = {
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+export function useAuth(): AuthContextValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return ctx;
+}
+
+const DEMO_USER: DemoUser = {
   uid: 'demo-user',
   displayName: 'Demo User',
   email: 'demo@algotrack.app',
   isDemo: true
 };
 
-const DEMO_HANDLES = {
+const DEMO_HANDLES: UserHandles = {
   codeforces: 'tourist',
   leetcode: 'neal_wu',
   atcoder: 'tourist'
 };
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [handles, setHandles] = useState(null);
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<AppUser | null>(null);
+  const [handles, setHandles] = useState<UserHandles | null>(null);
   const [loading, setLoading] = useState(true);
 
   const enterDemoMode = () => {
@@ -48,7 +62,7 @@ export function AuthProvider({ children }) {
       return;
     }
 
-    let unsubDoc = null;
+    let unsubDoc: Unsubscribe | null = null;
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (unsubDoc) {
         unsubDoc();
@@ -59,16 +73,14 @@ export function AuthProvider({ children }) {
         return;
       }
 
-      setUser(currentUser);
-      
+      setUser(currentUser as AppUser | null);
+
       if (currentUser) {
-        // Fetch user handles from Firestore
         const userDocRef = doc(db, 'users', currentUser.uid);
-        
-        // Use snapshot to auto-update handles if they change in the future
+
         unsubDoc = onSnapshot(userDocRef, (docSnap) => {
           if (docSnap.exists()) {
-            setHandles(docSnap.data().handles || null);
+            setHandles((docSnap.data().handles as UserHandles) || null);
           } else {
             setHandles(null);
           }
@@ -86,11 +98,11 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const value = {
+  const value: AuthContextValue = {
     user,
     handles,
     loading,
-    setHandles, // For optimistic UI updates & demo mode
+    setHandles,
     enterDemoMode,
     exitDemoMode
   };

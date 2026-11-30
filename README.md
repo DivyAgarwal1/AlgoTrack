@@ -1,6 +1,11 @@
 <div align="center">
   <img src="public/navbar_logo.svg" width="120" alt="AlgoTrack Logo" />
   <h1>AlgoTrack</h1>
+  <p>
+    <a href="https://github.com/DivyAgarwal1/AlgoTrack/actions/workflows/ci.yml">
+      <img src="https://github.com/DivyAgarwal1/AlgoTrack/actions/workflows/ci.yml/badge.svg" alt="CI" />
+    </a>
+  </p>
   <p>A unified competitive programming dashboard aggregating live ratings, submissions, heatmaps, and contest schedules across <strong>Codeforces</strong>, <strong>LeetCode</strong>, and <strong>AtCoder</strong>.</p>
   <p>
     <a href="https://algotrack-app.vercel.app"><strong>Live Demo → algotrack-app.vercel.app</strong></a>
@@ -24,8 +29,8 @@
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend** | React 19, JavaScript (ES6+), React Router v7, Recharts, Lucide React |
-| **Build Tool** | Vite 8 (dev server, HMR, route-level `React.lazy` code-splitting, vendor chunking, local CORS proxy) |
+| **Frontend** | React 19, TypeScript, React Router v7, Recharts, Lucide React |
+| **Build & Quality** | Vite 8 (HMR, `React.lazy` code-splitting, vendor chunking), Vitest, Oxlint, GitHub Actions CI |
 | **Backend & Caching** | Firebase Auth + Firestore (IndexedDB persistence), Vercel Serverless Functions (`/api/contests`) + Upstash Redis shared cache |
 | **External APIs** | Codeforces REST API (`Promise.all`), LeetCode GraphQL API, Kenkoooo (AtCoder) Community API + `DOMParser` contest parser |
 | **Deployment** | Vercel (Static SPA hosting + Edge Rewrites for CORS proxying & SPA routing) |
