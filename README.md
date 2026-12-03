@@ -55,7 +55,7 @@ Browser (React 19 SPA)
 ```
 
 ### Engineering Highlights
-- **Stale-While-Revalidate Caching (`src/lib/api.js`):** Serves cached platform stats in `0ms` while silently refreshing stale entries (>5 minutes) in the background, with versioned cache keys (`v10_`) for safe schema updates.
+- **Stale-While-Revalidate Caching (`src/lib/api.ts`):** Serves cached platform stats in `0ms` while silently refreshing stale entries (>5 minutes) in the background, with versioned cache keys (`v10_`) for safe schema updates.
 - **Resilient Networking:** Every API call uses an `AbortController` timeout (5–8s) and independent per-platform loading/error states so one slow API never blocks the rest of the dashboard.
 - **CORS Reverse Proxy (`vite.config.js` & `vercel.json`):** Proxies LeetCode and AtCoder requests server-to-server without maintaining a custom backend server.
 
